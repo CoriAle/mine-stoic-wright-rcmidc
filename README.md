@@ -31,6 +31,9 @@ cinta azul miden 10 × 40 cm por dentro.*
 | 7 | Simulación en MuJoCo con 3 cubos aleatorios y las políticas aprendidas → [`docs/mujoco_sim.md`](docs/mujoco_sim.md) | ✅ |
 | 8 | SAC desde cero y residual sobre el TP-GMM (simulación y robot real) → [`docs/sac_report.md`](docs/sac_report.md) | ✅ residual · desde cero: 0 % a 780 k pasos |
 | 9 | ACT (LeRobot) sobre dataset3: partición con 40 episodios reservados, entrenamiento en la Spark, evaluación offline → [`docs/act.md`](docs/act.md), [`docs/act_report.html`](docs/act_report.html) | ✅ offline (B recomendado) · ⏳ robot |
+| 10 | Verificación del agarre y replanificación (robot y MuJoCo) → [`docs/grasp_check.md`](docs/grasp_check.md) | ✅ simulación · ⏳ robot |
+| 11 | Identificación de la planta que comanda la política (comando del líder → posición medida) con los datos de teleoperación → [`docs/teleop_identification.md`](docs/teleop_identification.md) | ✅ SO-101 · ⏳ NERO |
+| 12 | Puente de teleoperación con el SO-101: Stretch 4 (PhyRC 2027), NERO en MuJoCo y NERO real por CAN → [`bridge/`](bridge/README.md) | ✅ · NERO real probado solo en simulación |
 
 ## Instalación
 
@@ -211,6 +214,65 @@ python scripts/run_pick_place.py --port /dev/ttyACM0 --camera 3 --colors red yel
 
 ```bash
 MUJOCO_GL=egl python scripts/eval_grasp_replan.py --episodes 30 --noise-mm 0 8 15 25 --workers 4
+```
+
+## Puente SO-101 (`bridge/`)
+
+Paquete independiente para usar un SO-101 (líder, o seguidor sin torque) como dispositivo de teleoperación de otros
+robots. Tiene su propio README ([`bridge/README.md`](bridge/README.md)), sus pruebas (`bridge/pytest.ini`) y no
+depende del resto del repositorio.
+
+| Destino | Qué hace | Archivos |
+|---|---|---|
+| **Stretch 4 (PhyRC 2027)** | IK de cuerpo completo en forma cerrada, clutch, base óptima frente a la persona, inyección en el grabador del reto, TP-GMM por fases y gemelo en MuJoCo | `so101_bridge/stretch*.py`, `phyrc_hook.py`, `base_placement.py`, `mujoco_phyrc.py`, `tpgmm/` |
+| **NERO en MuJoCo** | Mapeo relativo con clutch e IK DLS de 7 articulaciones sobre el MJCF del NERO | `so101_bridge/nero_mujoco.py`, `scripts/nero_mujoco_teleop.py` |
+| **NERO real (CAN)** | El mismo mapeo hacia el brazo real con pyAgxArm, con protecciones y registro; excitación multiseno para identificación | `so101_bridge/nero_real.py`, `scripts/nero_real_teleop.py`, `scripts/nero_log_summary.py` |
+
+El SO-101 se lee en el equipo conectado al brazo (LeRobot) y se transmite por UDP a 100 Hz:
+
+```bash
+python bridge/scripts/so101_stream.py --kind leader --port /dev/ttyACM0 --id my_leader
+```
+
+NERO real, en orden. Primero, sin mover el brazo, comprobar que el modelo y el brazo coinciden en ceros, signos y
+orden de las articulaciones:
+
+```bash
+python bridge/scripts/nero_real_teleop.py --check-fk --channel can0 --firmware V120
+```
+
+Teleoperación (el clutch arranca abierto: `n` + Enter para engancharlo, `e` paro electrónico, `q` salir):
+
+```bash
+python bridge/scripts/nero_real_teleop.py --channel can0 --firmware V120 --model ~/nero/scene.xml --ee-site tcp --log demo.npz
+```
+
+Identificación para AIRC (multiseno en una articulación, sin líder) y resumen del registro (envolvente de tiempos y
+modelo ARX con retardo por articulación):
+
+```bash
+python bridge/scripts/nero_real_teleop.py --channel can0 --firmware V120 --excite 2 --amp-deg 3 --band-hz 0.1 2 --duration 30 --log nero_j2.npz
+```
+
+```bash
+python bridge/scripts/nero_log_summary.py nero_j2.npz
+```
+
+Protecciones del NERO real:
+- **Arranque:** sin salto; la postura medida es la primera orden y la de reposo del espacio nulo de la IK.
+- **Velocidad:** límite por articulación de la orden (60°/s por defecto).
+- **Límites articulares:** intersección de los del modelo y los del SDK.
+- **Seguimiento:** si el brazo se atrasa más de 20° respecto a la orden, esta deja de avanzar; a los 0.5 s se abre el clutch.
+- **Líder perdido:** si no llegan muestras del líder, el brazo se queda donde está.
+- **Al salir:** no se deshabilita el brazo, porque si está levantado caería.
+
+`move_js` (sin suavizado) solo con `--allow-js`. Sin robot, el mismo lazo corre con un brazo simulado:
+`--dry-run`. **Todavía no se ha probado en el NERO real.**
+
+Pruebas del puente:
+
+```bash
+cd bridge && python -m pytest -q
 ```
 
 ## SAC: desde cero y residual sobre el TP-GMM
@@ -421,6 +483,7 @@ scripts/
   eval_sac.py                 evaluación de SAC vs TP-GMM y reporte; plot_sac.py: curvas de aprendizaje
   run_sac_real.py             SAC en el robot real: despliegue y ajuste fino
   run_pick_place.py           robot real: un cubo a la vez, verificación del agarre y replanificación
+  teleop_identification.py    planta comando → posición medida desde la teleoperación: retardo, ARX, politopo, LMI
   eval_grasp_replan.py        MuJoCo: lazo abierto vs verificación + replanificación bajo error de percepción
   act/train_act_spark.sh      entrena ACT (LeRobot) en la Spark: preset constante (A) o warm-up + coseno (B)
   act/eval_act_offline.py     evaluación offline de ACT en los 40 episodios reservados
@@ -448,6 +511,11 @@ docs/
   silent_failures.md          catálogo de fallas silenciosas y sus guardas
   episodes_summary.csv        ciclos, instantes y posiciones por episodio
 tests/                        pytest (118 tests)
+bridge/                       puente de teleoperación con el SO-101 (paquete independiente, ver su README)
+  so101_bridge/               Stretch 4 (PhyRC 2027), NERO en MuJoCo y NERO real (nero_real.py)
+  scripts/                    so101_stream.py, phyrc_*.py, nero_mujoco_teleop.py, nero_real_teleop.py, nero_log_summary.py
+  tpgmm/                      TP-GMM por fases para el Stretch 4
+  tests/                      pytest (33 tests: 7 se omiten sin el repositorio del reto, h5py u OpenGL)
 ```
 
 ## Decisiones de diseño
