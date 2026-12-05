@@ -215,6 +215,8 @@ def main() -> None:
                     fits.append(fit_pct(q, qh, n0))
                 cands.append((float(np.nanmedian(fits)), order, d, th))
         f_best = max(c[0] for c in cands)
+        d_best_fit = max(cands, key=lambda c: c[0])[2]
+        ambiguous = sorted({c[2] for c in cands if c[0] >= f_best - 1.5})
         # within 1 point of the best: the larger delay (conservative for a filter), then the lower order
         best = max((c for c in cands if c[0] >= f_best - 1.0), key=lambda c: (c[2], -c[1]))
         f, order, d, th = best
@@ -222,7 +224,8 @@ def main() -> None:
         poles = np.roots(np.r_[1.0, -a]) if order == 2 else np.array([a[0]])
         gain = float(np.sum(th[order:2 * order]) / (1 - np.sum(a)))
         resid = np.concatenate([one_step_residual(th, q, r, d, order) for q, r in runs(va, j)])
-        res[name] = dict(order=order, d=d, delay_ms=round(1000 * d * DT), fit_median=round(f, 1),
+        res[name] = dict(order=order, d=d, delay_ms=round(1000 * d * DT), fit_median=round(f, 1), d_best_fit=d_best_fit,
+                         d_within_1p5=ambiguous,
                          dc_gain=round(gain, 3), poles=[complex(p) for p in poles],
                          w_p99=float(np.percentile(np.abs(resid), 99)), w_max=float(np.abs(resid).max()))
         models[name] = (th, d, order)
@@ -288,13 +291,18 @@ def main() -> None:
          f"follower measured position (`observation.state`); 30 Hz; estimation on {len(tr)} training episodes, free-run "
          f"validation on {len(va)} held-out episodes (`configs/act_split.json`), active part of each episode only._\n",
          "## Per joint (all conditions pooled)\n",
-         "| joint | model | delay d [samples] | delay [ms] | validation FIT (median) | DC gain | poles | w̄ p99 [deg] | max [deg] |",
-         "|---|---|---|---|---|---|---|---|---|"]
+         "| joint | model | delay d [samples] | delay [ms] | validation FIT (median) | best-FIT d | d within 1.5 FIT points | DC gain | poles | w̄ p99 [deg] | max [deg] |",
+         "|---|---|---|---|---|---|---|---|---|---|---|"]
     for n, v in res.items():
         poles = ", ".join(f"{p[0]:.3f}{'' if abs(p[1]) < 1e-4 else f'{p[1]:+.3f}j'}" for p in v["poles"])
         L.append(f"| {n} | ARX({v['order']},{v['order']},d) | {v['d']} | {v['delay_ms']} | {v['fit_median']:.1f} % | "
+                 f"{v['d_best_fit']} | {', '.join(map(str, v['d_within_1p5']))} | "
                  f"{v['dc_gain']:.3f} | {poles} | {v['w_p99']:.2f} | {v['w_max']:.2f} |")
-    L += ["", f"## Condition grid: posture (shoulder lift terciles, edges {edges[0]:.0f}° / {edges[1]:.0f}°) × payload "
+    L += ["", "**The delay is not identifiable from these data.** Delays within 1.5 FIT points of the best trade off "
+          "against the pole: the slow, smooth operator motion cannot separate a pure delay from a first-order lag. "
+          "The table keeps the conservative choice (the largest delay within 1 point, an upper bound for a filter); "
+          f"the best-FIT delay is {', '.join(sorted({str(v['d_best_fit']) for v in res.values()}))} period(s) "
+          "depending on the joint. A designed excitation (multisine, steps) is needed to pin it down.", "", f"## Condition grid: posture (shoulder lift terciles, edges {edges[0]:.0f}° / {edges[1]:.0f}°) × payload "
           "(cube held or not)\n",
           "| joint | cells identified | FIT per cell (median, %) | w̄ p99 [deg] | max | spectral radius (max) | α, K = 0 | α_min, backup K |",
           "|---|---|---|---|---|---|---|---|"]

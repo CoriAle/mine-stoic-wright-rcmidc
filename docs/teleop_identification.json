@@ -9,6 +9,13 @@
    "d": 4,
    "delay_ms": 133,
    "fit_median": 97.7,
+   "d_best_fit": 2,
+   "d_within_1p5": [
+    1,
+    2,
+    3,
+    4
+   ],
    "dc_gain": 0.998,
    "poles": [
     [
@@ -24,6 +31,13 @@
    "d": 4,
    "delay_ms": 133,
    "fit_median": 96.3,
+   "d_best_fit": 2,
+   "d_within_1p5": [
+    1,
+    2,
+    3,
+    4
+   ],
    "dc_gain": 1.004,
    "poles": [
     [
@@ -39,6 +53,13 @@
    "d": 3,
    "delay_ms": 100,
    "fit_median": 96.2,
+   "d_best_fit": 2,
+   "d_within_1p5": [
+    1,
+    2,
+    3,
+    4
+   ],
    "dc_gain": 0.992,
    "poles": [
     [
@@ -54,6 +75,12 @@
    "d": 2,
    "delay_ms": 67,
    "fit_median": 97.6,
+   "d_best_fit": 2,
+   "d_within_1p5": [
+    1,
+    2,
+    3
+   ],
    "dc_gain": 0.992,
    "poles": [
     [
@@ -69,6 +96,12 @@
    "d": 3,
    "delay_ms": 100,
    "fit_median": 95.9,
+   "d_best_fit": 2,
+   "d_within_1p5": [
+    1,
+    2,
+    3
+   ],
    "dc_gain": 0.999,
    "poles": [
     [
