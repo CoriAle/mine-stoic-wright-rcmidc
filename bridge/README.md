@@ -14,6 +14,7 @@ so101_bridge/            núcleo (sin Isaac, sin ROS)
   body.py                modelo del cuerpo: keypoints → cápsulas; plantilla del maniquí; keypoints 2D → 3D
   base_placement.py      pose óptima de la base para una trayectoria de agarre cerca de la persona
   nero_mujoco.py         SO-101 → NERO: IK DLS 7-DoF sobre su MJCF
+  nero_real.py           SO-101 → NERO real por CAN (pyAgxArm): protecciones, registro, multiseno
   mujoco_scene.py        MJCF de la escena del reto (dos Stretch 4, mesas, banco, maniquí, camisa, 5 cámaras)
   mujoco_phyrc.py        gemelo cinemático: misma acción (2,9), mismas observaciones, mismo Bridge
   protocol.py            UDP host↔contenedor (100 Hz, varios brazos, eventos de re-sync)
@@ -21,6 +22,8 @@ scripts/
   so101_stream.py        corre en el HOST con LeRobot: lee el brazo y transmite
   phyrc_so101.sh         lanza ./run.sh gui con el puente activo
   nero_mujoco_teleop.py  visor MuJoCo del NERO controlado por el SO-101
+  nero_real_teleop.py    NERO real controlado por el SO-101; --check-fk, --excite, --dry-run
+  nero_log_summary.py    del registro: envolvente de tiempos y ARX con retardo por articulación
   extract_stretch4_kinematics.py   regenera data/stretch4_kinematics.json desde el USD
   inspect_frames.py      verifica/calibra los marcos de tarea en sus grabaciones
   annotate_body.py       mide los keypoints del maniquí una vez (MediaPipe o clics) → body_template.json
@@ -29,7 +32,7 @@ scripts/
   phyrc_mujoco.py        gemelo MuJoCo: teleop con SO-101, correr una política o reproducir un policy.hdf5
 docker/                  imagen que EXTIENDE phyrc-2027:isaac-6.0.1 (solo para grabar demos)
 tpgmm/                   TP-GMM por fases + percepción de marcos + política (2,9)
-tests/                   28 pruebas (ver "Qué está verificado")
+tests/                   34 pruebas (ver "Qué está verificado")
 ```
 
 ## Cinemática (de dónde sale cada número)
@@ -107,6 +110,52 @@ python scripts/nero_mujoco_teleop.py --model ~/su_escena_nero.xml --ee-site <sit
 ```
 
 Si el modelo tiene actuadores de posición en joint1..7, la simulación corre con física; si no, el script pone las posiciones de las juntas directamente (modo cinemático). La tecla N es el clutch. El mismo `so101_stream.py` sirve para la competencia y para el NERO.
+
+## NERO real (CAN, pyAgxArm)
+
+Mismo mapeo que en MuJoCo (clutch + IK DLS sobre el modelo del NERO), pero los objetivos articulares van al brazo
+real con `pyAgxArm` (`so101_bridge/nero_real.py`, `scripts/nero_real_teleop.py`). Cada ciclo (50 Hz por defecto):
+lee las articulaciones medidas, calcula el objetivo, aplica las protecciones y escribe con `move_j` (modo
+posición-velocidad, suavizado por el controlador). `--mode js` (`move_js`, sin suavizado) exige `--allow-js`:
+AgileX lo clasifica como de muy alto riesgo.
+
+```bash
+pip install pyAgxArm            # o desde github.com/agilexrobotics/pyAgxArm
+# 1) una vez: ¿el modelo y el brazo coinciden en ceros, signos y orden de articulaciones? (no mueve nada)
+python scripts/nero_real_teleop.py --check-fk --channel can0 --firmware V120
+# 2) teleoperación (en otra terminal, so101_stream.py como siempre)
+python scripts/nero_real_teleop.py --channel can0 --firmware V120 --model ~/nero/scene.xml --ee-site tcp --log demo.npz
+# 3) identificación (AIRC X2): multiseno en una articulación, sin líder
+python scripts/nero_real_teleop.py --channel can0 --firmware V120 --excite 2 --amp-deg 3 --band-hz 0.1 2 \
+       --duration 30 --rate 50 --log nero_j2.npz
+python scripts/nero_log_summary.py nero_j2.npz      # periodo, jitter, latencias, retardo y ARX por articulación
+```
+
+`--firmware`: `DEFAULT` (≤ 1.10), `V111`, `V112`, `V120`, `V121` (`NeroFW` de pyAgxArm). Teclas (letra + Enter en la
+terminal): `n` clutch, `e` paro electrónico (descenso amortiguado), `q` salir. El clutch empieza **abierto**.
+
+Protecciones:
+
+- **Sin salto al arrancar:** el primer comando es la postura medida, y esa postura pasa a ser la de reposo del
+  espacio nulo de la IK. Sin esto, con el líder quieto, el espacio nulo reacomodaba el codo hasta 3° en 2 s.
+- **Velocidad:** límite por articulación en el comando (`--max-speed-deg`, 60°/s).
+- **Límites:** intersección de los del modelo y los del SDK (J6 hasta 50° en el SDK actual, 0.95 rad en el URDF).
+- **Seguimiento:** si el brazo se atrasa más de `--max-track-err-deg` (20°), el comando deja de avanzar; a los 0.5 s
+  se abre el clutch (colisión o atasco).
+- **Líder perdido:** sin muestras por 0.25 s, el brazo se queda donde está.
+- **Al salir no se deshabilita:** `disable()` quita la potencia y un brazo levantado caería. Queda sosteniendo su
+  postura; para pararlo, el paro físico o `e`.
+
+**El registro** (`.npz`) guarda, por ciclo, marcas de tiempo del host antes y después de escribir y de leer, el
+comando, la medición, la marca de tiempo y la frecuencia del SDK y el estado del brazo. Es la entrada de la
+identificación de lazo cerrado: referencia → posición medida.
+
+**Identificación: usar excitación diseñada.** Con el brazo simulado de `--dry-run` (retraso de primer orden de
+0.05 s y 0.02 s de retardo), el movimiento lento de la teleoperación no separa el retardo del polo: retardo 2 con
+polo 0.68 y retardo 4 con polo 0.15 ajustan igual. El multiseno de `--excite` recupera el polo verdadero (0.683)
+y el retardo (prueba `test_multisine_identifies_the_simulated_arm`).
+
+Sin robot: `python scripts/nero_real_teleop.py --dry-run --duration 10` (el mismo lazo con un brazo simulado).
 
 ## Gemelo en MuJoCo (mientras no tengan la visualización de Isaac)
 
