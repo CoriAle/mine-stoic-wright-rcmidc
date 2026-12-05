@@ -32,7 +32,7 @@ scripts/
   phyrc_mujoco.py        gemelo MuJoCo: teleop con SO-101, correr una política o reproducir un policy.hdf5
 docker/                  imagen que EXTIENDE phyrc-2027:isaac-6.0.1 (solo para grabar demos)
 tpgmm/                   TP-GMM por fases + percepción de marcos + política (2,9)
-tests/                   34 pruebas (ver "Qué está verificado")
+tests/                   33 pruebas (ver "Qué está verificado"); 7 se omiten sin el repositorio del reto, h5py u OpenGL
 ```
 
 ## Cinemática (de dónde sale cada número)
