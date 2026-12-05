@@ -1,0 +1,381 @@
+{
+ "edges_shoulder_lift_deg": [
+  -26.19780158996582,
+  8.439560890197754
+ ],
+ "joints": {
+  "shoulder_pan": {
+   "order": 1,
+   "d": 4,
+   "delay_ms": 133,
+   "fit_median": 97.7,
+   "dc_gain": 0.998,
+   "poles": [
+    [
+     0.0699,
+     0.0
+    ]
+   ],
+   "w_p99": 1.6388857884395198,
+   "w_max": 2.885560808368352
+  },
+  "shoulder_lift": {
+   "order": 1,
+   "d": 4,
+   "delay_ms": 133,
+   "fit_median": 96.3,
+   "dc_gain": 1.004,
+   "poles": [
+    [
+     0.2749,
+     0.0
+    ]
+   ],
+   "w_p99": 2.403900640677975,
+   "w_max": 3.3777381915539237
+  },
+  "elbow_flex": {
+   "order": 1,
+   "d": 3,
+   "delay_ms": 100,
+   "fit_median": 96.2,
+   "dc_gain": 0.992,
+   "poles": [
+    [
+     0.5433,
+     0.0
+    ]
+   ],
+   "w_p99": 0.8255486323407002,
+   "w_max": 1.3242523864236233
+  },
+  "wrist_flex": {
+   "order": 1,
+   "d": 2,
+   "delay_ms": 67,
+   "fit_median": 97.6,
+   "dc_gain": 0.992,
+   "poles": [
+    [
+     0.633,
+     0.0
+    ]
+   ],
+   "w_p99": 0.2873243014440577,
+   "w_max": 0.707027695590341
+  },
+  "wrist_roll": {
+   "order": 2,
+   "d": 3,
+   "delay_ms": 100,
+   "fit_median": 95.9,
+   "dc_gain": 0.999,
+   "poles": [
+    [
+     0.8678,
+     0.0
+    ],
+    [
+     0.3379,
+     0.0
+    ]
+   ],
+   "w_p99": 0.4800241207514445,
+   "w_max": 1.022375323648859
+  }
+ },
+ "grid": {
+  "shoulder_pan": {
+   "cells": [
+    {
+     "posture": "low lift",
+     "held": false,
+     "n_train": 138,
+     "n_val": 18,
+     "fit": 95.5,
+     "rho_max": 0.0834
+    },
+    {
+     "posture": "low lift",
+     "held": true,
+     "n_train": 42,
+     "n_val": 3,
+     "fit": 97.1,
+     "rho_max": 0.1372
+    },
+    {
+     "posture": "mid lift",
+     "held": false,
+     "n_train": 118,
+     "n_val": 24,
+     "fit": 83.4,
+     "rho_max": 0.1626
+    },
+    {
+     "posture": "mid lift",
+     "held": true,
+     "n_train": 62,
+     "n_val": 6,
+     "fit": 96.0,
+     "rho_max": 0.117
+    },
+    {
+     "posture": "high lift",
+     "held": false,
+     "n_train": 226,
+     "n_val": 18,
+     "fit": 69.2,
+     "rho_max": 0.6881
+    },
+    {
+     "posture": "high lift",
+     "held": true,
+     "n_train": 45,
+     "n_val": 4,
+     "fit": 96.3,
+     "rho_max": 0.0386
+    }
+   ],
+   "n_vertices": 6,
+   "w_p99": 1.2130462744364436,
+   "w_max": 2.6522508155642015,
+   "alpha_min": 0.6504719238281251,
+   "alpha_no_gain": 0.6882758789062501,
+   "open_loop_rho_max": 0.6881130639532459
+  },
+  "shoulder_lift": {
+   "cells": [
+    {
+     "posture": "low lift",
+     "held": false,
+     "n_train": 138,
+     "n_val": 18,
+     "fit": 96.4,
+     "rho_max": 0.1136
+    },
+    {
+     "posture": "low lift",
+     "held": true,
+     "n_train": 42,
+     "n_val": 3,
+     "fit": 65.4,
+     "rho_max": 0.3536
+    },
+    {
+     "posture": "mid lift",
+     "held": false,
+     "n_train": 118,
+     "n_val": 24,
+     "fit": 46.5,
+     "rho_max": 0.787
+    },
+    {
+     "posture": "mid lift",
+     "held": true,
+     "n_train": 62,
+     "n_val": 6,
+     "fit": 73.2,
+     "rho_max": 0.6035
+    },
+    {
+     "posture": "high lift",
+     "held": false,
+     "n_train": 226,
+     "n_val": 18,
+     "fit": 31.0,
+     "rho_max": 0.9648
+    },
+    {
+     "posture": "high lift",
+     "held": true,
+     "n_train": 45,
+     "n_val": 4,
+     "fit": 89.7,
+     "rho_max": 0.5892
+    }
+   ],
+   "n_vertices": 6,
+   "w_p99": 1.6928465349496695,
+   "w_max": 2.470037938285401,
+   "alpha_min": 0.95558642578125,
+   "alpha_no_gain": 0.9648544921875,
+   "open_loop_rho_max": 0.964790586914308
+  },
+  "elbow_flex": {
+   "cells": [
+    {
+     "posture": "low lift",
+     "held": false,
+     "n_train": 138,
+     "n_val": 18,
+     "fit": 95.7,
+     "rho_max": 0.5444
+    },
+    {
+     "posture": "low lift",
+     "held": true,
+     "n_train": 42,
+     "n_val": 3,
+     "fit": 89.6,
+     "rho_max": 0.5743
+    },
+    {
+     "posture": "mid lift",
+     "held": false,
+     "n_train": 118,
+     "n_val": 24,
+     "fit": 85.5,
+     "rho_max": 0.675
+    },
+    {
+     "posture": "mid lift",
+     "held": true,
+     "n_train": 62,
+     "n_val": 6,
+     "fit": 94.5,
+     "rho_max": 0.5601
+    },
+    {
+     "posture": "high lift",
+     "held": false,
+     "n_train": 226,
+     "n_val": 18,
+     "fit": 86.4,
+     "rho_max": 0.612
+    },
+    {
+     "posture": "high lift",
+     "held": true,
+     "n_train": 45,
+     "n_val": 4,
+     "fit": 94.1,
+     "rho_max": 0.5172
+    }
+   ],
+   "n_vertices": 6,
+   "w_p99": 0.8197773562393872,
+   "w_max": 1.329059027495489,
+   "alpha_min": 0.528035888671875,
+   "alpha_no_gain": 0.67510546875,
+   "open_loop_rho_max": 0.6749761193850223
+  },
+  "wrist_flex": {
+   "cells": [
+    {
+     "posture": "low lift",
+     "held": false,
+     "n_train": 138,
+     "n_val": 18,
+     "fit": 96.4,
+     "rho_max": 0.613
+    },
+    {
+     "posture": "low lift",
+     "held": true,
+     "n_train": 42,
+     "n_val": 3,
+     "fit": 96.8,
+     "rho_max": 0.6373
+    },
+    {
+     "posture": "mid lift",
+     "held": false,
+     "n_train": 118,
+     "n_val": 24,
+     "fit": 96.5,
+     "rho_max": 0.606
+    },
+    {
+     "posture": "mid lift",
+     "held": true,
+     "n_train": 62,
+     "n_val": 6,
+     "fit": 96.0,
+     "rho_max": 0.6401
+    },
+    {
+     "posture": "high lift",
+     "held": false,
+     "n_train": 226,
+     "n_val": 18,
+     "fit": 91.2,
+     "rho_max": 0.6491
+    },
+    {
+     "posture": "high lift",
+     "held": true,
+     "n_train": 45,
+     "n_val": 4,
+     "fit": 97.8,
+     "rho_max": 0.6397
+    }
+   ],
+   "n_vertices": 6,
+   "w_p99": 0.2766040973344776,
+   "w_max": 0.5245618129027747,
+   "alpha_min": 0.506085205078125,
+   "alpha_no_gain": 0.64925244140625,
+   "open_loop_rho_max": 0.6491167585675605
+  },
+  "wrist_roll": {
+   "cells": [
+    {
+     "posture": "low lift",
+     "held": false,
+     "n_train": 138,
+     "n_val": 18,
+     "fit": 89.6,
+     "rho_max": 0.8462
+    },
+    {
+     "posture": "low lift",
+     "held": true,
+     "n_train": 42,
+     "n_val": 3,
+     "fit": 84.1,
+     "rho_max": 0.8641
+    },
+    {
+     "posture": "mid lift",
+     "held": false,
+     "n_train": 118,
+     "n_val": 24,
+     "fit": 86.3,
+     "rho_max": 0.8758
+    },
+    {
+     "posture": "mid lift",
+     "held": true,
+     "n_train": 62,
+     "n_val": 6,
+     "fit": 88.9,
+     "rho_max": 0.8788
+    },
+    {
+     "posture": "high lift",
+     "held": false,
+     "n_train": 226,
+     "n_val": 18,
+     "fit": 79.4,
+     "rho_max": 0.9234
+    },
+    {
+     "posture": "high lift",
+     "held": true,
+     "n_train": 45,
+     "n_val": 4,
+     "fit": 87.1,
+     "rho_max": 0.8855
+    }
+   ],
+   "n_vertices": 6,
+   "w_p99": 0.44891401764990013,
+   "w_max": 1.1351470327228164,
+   "alpha_min": 0.87461279296875,
+   "alpha_no_gain": 0.9233920898437501,
+   "open_loop_rho_max": 0.9233713777872677
+  }
+ },
+ "n_train_episodes": 357,
+ "n_val_episodes": 40
+}
