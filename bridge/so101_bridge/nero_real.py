@@ -15,7 +15,7 @@ Per control tick (``rate`` Hz, 50 by default):
    passthrough, unsmoothed, only with an explicit opt-in);
 5. log host timestamps around the write and the read, command, measurement, SDK timestamp/rate, arm status.
 
-The log (``.npz``) is the input of the closed-loop identification (AIRC): reference ``q_cmd`` → measured
+The log (``.npz``) is the input of the closed-loop identification (LSDC-FISICC/SO101-ARM-Papers, private): reference ``q_cmd`` → measured
 ``q_meas`` per joint, with host timestamps for the timing envelope (latency, jitter, achieved period).
 
 Nothing here disables the arm on exit: ``disable()`` removes motor power and a raised arm would fall. Quitting
@@ -261,7 +261,7 @@ def multisine(t, amp, f_lo, f_hi, n=8, seed=0):
 
 
 def excite(loop: "RealNeroTeleop", joint: int, amp_rad: float, f_lo: float, f_hi: float, duration_s: float, seed=0):
-    """Identification experiment (AIRC X2): multisine on one joint around the measured posture, the others held.
+    """Identification experiment (X2): multisine on one joint around the measured posture, the others held.
     Goes through the same guards and log as teleoperation (``loop.tick`` with a fixed target)."""
     r = None
     while r is None:

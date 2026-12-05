@@ -8,7 +8,7 @@
   # then teleoperate (50 Hz, move_j at 30 % speed), logging to nero_log.npz
   python scripts/nero_real_teleop.py --channel can0 --firmware V120 --model ~/nero/scene.xml --ee-site tcp \
          --log nero_log.npz
-  # identification (AIRC X2): multisine on one joint, no leader; then summarize the log
+  # identification (experiment X2): multisine on one joint, no leader; then summarize the log
   python scripts/nero_real_teleop.py --channel can0 --firmware V120 --excite 2 --amp-deg 3 --band-hz 0.1 2 \
          --duration 30 --rate 50 --log nero_j2.npz
   python scripts/nero_log_summary.py nero_j2.npz

@@ -311,8 +311,8 @@ def main() -> None:
         L.append(f"| {n} | {g['n_vertices']} of 6 | {fits} | {g['w_p99']:.2f} | {g['w_max']:.2f} | "
                  f"{g['open_loop_rho_max']:.3f} | {g['alpha_no_gain']:.3f} | {g['alpha_min']:.3f} |")
     L += ["", "α: smallest decay rate with a common quadratic Lyapunov function over the cells of the grid (bisection, "
-          f"{args.solver}); with K = 0 it certifies the firmware loop alone, with a backup K it is the LMI of the AIRC "
-          "draft. A Schur-stable vertex set does not imply a common Lyapunov function: α with K = 0 can exceed the "
+          f"{args.solver}); with K = 0 it certifies the firmware loop alone, with a backup K it is the LMI of the identification "
+          "paper (LSDC-FISICC/SO101-ARM-Papers, private). A Schur-stable vertex set does not imply a common Lyapunov function: α with K = 0 can exceed the "
           "largest spectral radius.\n",
           "![](figures/teleop_ident_validation.png)\n", "## Limits\n",
           "- Operator excitation, not a designed multisine: the band and amplitude are those of the task, and the "

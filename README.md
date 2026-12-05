@@ -32,7 +32,7 @@ cinta azul miden 10 × 40 cm por dentro.*
 | 8 | SAC desde cero y residual sobre el TP-GMM (simulación y robot real) → [`docs/sac_report.md`](docs/sac_report.md) | ✅ residual · desde cero: 0 % a 780 k pasos |
 | 9 | ACT (LeRobot) sobre dataset3: partición con 40 episodios reservados, entrenamiento en la Spark, evaluación offline → [`docs/act.md`](docs/act.md), [`docs/act_report.html`](docs/act_report.html) | ✅ offline (B recomendado) · ⏳ robot |
 | 10 | Verificación del agarre y replanificación (robot y MuJoCo) → [`docs/grasp_check.md`](docs/grasp_check.md) | ✅ simulación · ⏳ robot |
-| 11 | Identificación de la planta que comanda la política (comando del líder → posición medida) con los datos de teleoperación → [`docs/teleop_identification.md`](docs/teleop_identification.md) | ✅ SO-101 · ⏳ NERO |
+| 11 | Identificación de la planta que comanda la política (comando del líder → posición medida) con los datos de teleoperación → [`docs/teleop_identification.md`](docs/teleop_identification.md); artículo en [LSDC-FISICC/SO101-ARM-Papers](https://github.com/LSDC-FISICC/SO101-ARM-Papers) (privado) | ✅ SO-101 · ⏳ NERO |
 | 12 | Puente de teleoperación con el SO-101: Stretch 4 (PhyRC 2027), NERO en MuJoCo y NERO real por CAN → [`bridge/`](bridge/README.md) | ✅ · NERO real probado solo en simulación |
 
 ## Instalación
@@ -247,7 +247,8 @@ Teleoperación (el clutch arranca abierto: `n` + Enter para engancharlo, `e` par
 python bridge/scripts/nero_real_teleop.py --channel can0 --firmware V120 --model ~/nero/scene.xml --ee-site tcp --log demo.npz
 ```
 
-Identificación para AIRC (multiseno en una articulación, sin líder) y resumen del registro (envolvente de tiempos y
+Identificación (multiseno en una articulación, sin líder; experimentos X1/X2 del artículo en preparación, en
+[LSDC-FISICC/SO101-ARM-Papers](https://github.com/LSDC-FISICC/SO101-ARM-Papers), privado) y resumen del registro (envolvente de tiempos y
 modelo ARX con retardo por articulación):
 
 ```bash

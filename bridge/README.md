@@ -125,7 +125,7 @@ pip install pyAgxArm            # o desde github.com/agilexrobotics/pyAgxArm
 python scripts/nero_real_teleop.py --check-fk --channel can0 --firmware V120
 # 2) teleoperación (en otra terminal, so101_stream.py como siempre)
 python scripts/nero_real_teleop.py --channel can0 --firmware V120 --model ~/nero/scene.xml --ee-site tcp --log demo.npz
-# 3) identificación (AIRC X2): multiseno en una articulación, sin líder
+# 3) identificación (experimento X2, ver LSDC-FISICC/SO101-ARM-Papers, privado): multiseno en una articulación, sin líder
 python scripts/nero_real_teleop.py --channel can0 --firmware V120 --excite 2 --amp-deg 3 --band-hz 0.1 2 \
        --duration 30 --rate 50 --log nero_j2.npz
 python scripts/nero_log_summary.py nero_j2.npz      # periodo, jitter, latencias, retardo y ARX por articulación

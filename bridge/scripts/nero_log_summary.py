@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Timing envelope and per-joint delayed ARX from a log of ``nero_real_teleop.py`` (AIRC experiments X1/X2).
+"""Timing envelope and per-joint delayed ARX from a log of ``nero_real_teleop.py`` (experiments X1/X2 of the
+identification paper in LSDC-FISICC/SO101-ARM-Papers, private).
 
   python scripts/nero_log_summary.py nero_log.npz
 
