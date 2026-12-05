@@ -7,7 +7,7 @@ Per episode:
 
 1. The arm returns home (min-jerk, joint space) and the operator places a cube (Enter).
 2. The cube pose comes from the fixed camera (``CameraCubeSource``: the vision pipeline of
-   ``scripts/infer.py``), once — as in simulation, the policy does not track the cube while the
+   ``scripts/infer.py``, including the taped-grid correction of a moved camera view), once — as in simulation, the policy does not track the cube while the
    arm occludes it. The observation uses the cube centre *between the fingers* (vision position +
    ``rl.vision_to_finger_heading_mm`` rotated to the grasp heading); the TP-GMM of the residual
    mode receives the vision position, the convention it was trained with.
@@ -34,6 +34,7 @@ from so101_tpgmm.inference import joint_move
 from so101_tpgmm.rl.task import PickPlaceTask, TaskConfig
 from so101_tpgmm.robot.so101_runner import SO101Runner
 from so101_tpgmm.tpgmm.cube_symmetry import ambiguous_candidates, heading_target
+from so101_tpgmm.vision.camera import TopCamera
 
 
 def finger_offset_xy(vision_xy: np.ndarray, heading: float, offset_heading_m: np.ndarray) -> np.ndarray:
@@ -42,40 +43,25 @@ def finger_offset_xy(vision_xy: np.ndarray, heading: float, offset_heading_m: np
     return np.asarray(vision_xy, float) + np.array([[c, -s], [s, c]]) @ np.asarray(offset_heading_m, float)
 
 
-class CameraCubeSource:
+class CameraCubeSource(TopCamera):
     """Pose of the first cube (colour order) from one image of the fixed camera."""
-
-    def __init__(self, cfg: dict, camera: int | str = 0) -> None:
-        import cv2
-
-        from so101_tpgmm.config import resolve_path
-        from so101_tpgmm.vision.calibration import VisionCalibration
-        from so101_tpgmm.vision.geometry import PixelToBase
-
-        self.cv2, self.cfg = cv2, cfg
-        H, _, self.plane_z = VisionCalibration.load_h(resolve_path(cfg["vision"]["calibration"]["output"]))
-        intr = cfg["vision"].get("intrinsics")
-        self.p2b = PixelToBase(H, *(np.array(intr["K"]), np.array(intr["dist"])) if intr else (None, None))
-        self.cap = cv2.VideoCapture(camera)
 
     def __call__(self) -> tuple[np.ndarray, float]:
         from so101_tpgmm.inference import order_cubes
         from so101_tpgmm.vision.detection import DetectorParams, detect_cubes
         from so101_tpgmm.vision.scene import SceneParams, validate_detections
 
-        ok, bgr = self.cap.read()
-        if not ok:
-            raise RuntimeError("camera read failed")
-        rgb = self.cv2.cvtColor(bgr, self.cv2.COLOR_BGR2RGB)
-        vcfg = self.cfg["vision"]
+        rgb = self.grab()
+        p2b, cfg = self.view(rgb)
+        vcfg = cfg["vision"]
         dets = detect_cubes(rgb, DetectorParams.from_config(vcfg))
-        validate_detections(dets, self.p2b, SceneParams.from_config(vcfg["scene"], self.cfg["scene"]["cube_side"]))
+        validate_detections(dets, p2b, SceneParams.from_config(vcfg["scene"], cfg["scene"]["cube_side"]))
         dets = [d for d in dets if "partial_blob" not in d.flags]
         if not dets:
             raise RuntimeError("no cube detected")
-        xy = self.p2b.to_base(np.array([d.center_px for d in dets]))
-        i = order_cubes(dets, xy, self.cfg["inference"]["color_order"])[0]
-        return np.r_[xy[i], self.plane_z], float(self.p2b.yaw_to_base(dets[i].center_px, dets[i].yaw_img))
+        xy = p2b.to_base(np.array([d.center_px for d in dets]))
+        i = order_cubes(dets, xy, cfg["inference"]["color_order"])[0]
+        return np.r_[xy[i], self.plane_z], float(p2b.yaw_to_base(dets[i].center_px, dets[i].yaw_img))
 
 
 class RealSO101Env(gym.Env):

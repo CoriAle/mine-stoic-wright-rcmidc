@@ -115,6 +115,9 @@ vision:
   open_kernel: 3
   close_kernel: 5
   exclude_boxes: [[440, 0, 640, 115], [250, 400, 410, 480]]   # box (yellow object inside), camera stand
+  # Calibration view (median background of dataset3's first frames): scripts/infer.py aligns the taped
+  # grid of each photo to it and corrects the homography if the camera moved (so101_tpgmm/vision/register.py).
+  reference_image: configs/reference_top.jpg
   intrinsics: null           # optional {K: [[fx,0,cx],[0,fy,cy],[0,0,1]], dist: [k1,k2,p1,p2,k3]}
   scene:
     reference_margin_frames: 2       # reference frame = motion onset - this
@@ -165,6 +168,13 @@ inference:
   color_order: [red, yellow, green, blue]
   home_joints_deg: [-5.7, -104.3, 91.3, 76.3, 2.8]   # median rest posture of the demonstrations
   home_gripper: 1.5
+  # Gripper command sent to the follower. The TP-GMM learned the follower's *measured* gripper, which
+  # sits at ~20 while holding because the 4 cm cube stops the jaws; the operator's leader meanwhile
+  # commanded ~0.8 (median over 400 cycles, p75 10). Sending 20 puts the jaws exactly on the cube with
+  # no position error, so the servo does not squeeze and the cube is not lifted. Below contact_level the
+  # command becomes hold_command; between contact_level and release_level it is interpolated (no jump);
+  # above release_level the plan's value is sent unchanged.
+  gripper_command: {contact_level: 20.0, release_level: 26.0, hold_command: 2.0}
   return_home_s: 2.0         # joint-space return to home between cubes
   dt: 0.0333                 # 30 Hz, like the dataset
   require_full_ik: true      # skip a cube if any trajectory point has no IK solution
@@ -178,6 +188,20 @@ inspection:
   figures_dir: docs/figures
   n_video_check_episodes: 8   # episodes whose first/last frame is decoded and checked
   camera_bootstrap: 60        # bootstrap resamples for the camera-geometry uncertainty
+
+grasp_check:
+  # Verify each grasp and replan a missed cube (so101_tpgmm/grasp.py; docs/grasp_check.md). Measured on
+  # dataset3: follower - leader gripper while holding median 19.1; closed empty, 0.5 s after closing,
+  # median 0.7, max 6.6 (0.17 s after: up to 41, the jaws are still moving).
+  settle_s: 0.5             # wait after the gripper command reaches its hold value
+  min_margin: 8.0           # measured - commanded gripper with the cube between the jaws
+  hold_range: [12.0, 40.0]  # plausible measured gripper on a 4 cm cube
+  max_retries: 2            # replans per cube after a miss
+  retreat_height_m: 0.06    # straight lift after a miss, before going home
+  open_gripper: 40.0        # open to this after a miss
+  wrist:                    # optional confirmation with the wrist camera (dataset3: holding p5 0.43, empty 0.00)
+    roi: [0.33, 0.35, 0.67, 0.90]   # x0, y0, x1, y1 as fractions of the wrist image
+    min_blob: 0.15                  # largest cube-coloured blob / ROI area
 
 sim:
   # MuJoCo simulation (scripts/simulate_mujoco.py). Robot: official SO-101 MJCF, fetched by
