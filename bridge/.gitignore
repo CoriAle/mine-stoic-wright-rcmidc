@@ -1,0 +1,4 @@
+so101_bridge/data/mujoco/meshes/
+so101_bridge/data/mujoco/phyrc_scene.xml
+__pycache__/
+.pytest_cache/
