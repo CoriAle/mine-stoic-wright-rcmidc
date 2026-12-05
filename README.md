@@ -371,7 +371,9 @@ so101_tpgmm/
     geometry.py               píxel → base (homografía, yaw por la homografía, distorsión opcional)
     calibration.py            homografía con RANSAC desde el propio dataset
     scene.py                  frame de referencia, validación de escena, asociación ciclo↔cubo
-    draw.py                   dibujos de depuración
+    draw.py                   dibujos de depuración y vista del plan sobre la foto (trayectorias, agarres, TCP por FK)
+    register.py               registro de la vista con la cuadrícula de cinta: corrige la homografía si la cámara se movió
+    camera.py                 cámaras OpenCV: fija (modo de grabación + corrección de vista) y de muñeca
   tpgmm/
     gmm.py                    densidades, producto de Gaussianas, GMR
     tpgmm.py                  TP-GMM: EM, inicialización k-means en el tiempo, BIC, reproducción
@@ -408,6 +410,7 @@ scripts/
   train.py                    Fase 4: entrena TP-GMM segmentado, monolítico y el planificador por IK
   evaluate_offline.py         Fase 5: validación leave-one-out por ciclo y figuras
   infer.py                    Fase 5: imagen (o episodio) → .npz/.csv con la trayectoria articular
+  capture_top.py              foto de la cámara fija a 640×480 y aviso si la vista difiere de la calibración
   plot_ds_field.py            campo vectorial y divergencia del DS aprendido (diagnóstico)
   train_lpvds.py              entrena LPV-DS y genera su reporte (campo y conjuntos de nivel de Lyapunov)
   plot_lpvds.py               figura de Gaussianas de LPV-DS y rollouts vs demostraciones
@@ -422,6 +425,9 @@ scripts/
   act/train_act_spark.sh      entrena ACT (LeRobot) en la Spark: preset constante (A) o warm-up + coseno (B)
   act/eval_act_offline.py     evaluación offline de ACT en los 40 episodios reservados
   act/lerobot_train_wandb.py  lerobot-train con registro en Weights & Biases (LeRobot 0.7 solo usa Trackio)
+  act/compare_act_offline.py  comparación pareada de dos evaluaciones offline de ACT (Wilcoxon)
+  act/gpu_bench.py            prueba rápida de rendimiento de la GPU (matmul y ResNet-18 a la entrada de ACT)
+  act/report_to_pdf.js        docs/act_report.html → PDF (Playwright)
 docs/
   dataset_report.md           reporte del dataset (generado)
   camera_calibration.md       calibración de la cámara (generado)

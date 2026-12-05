@@ -27,7 +27,11 @@ def timed(fn, n: int = 10, warmup: int = 3) -> float:
 
 
 def main() -> None:
-    assert torch.cuda.is_available(), "no CUDA device"
+    import argparse
+
+    argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter).parse_args()
+    if not torch.cuda.is_available():
+        raise SystemExit("no CUDA device: run it on the training machine")
     dev = torch.device("cuda")
     p = torch.cuda.get_device_properties(0)
     print(f"torch {torch.__version__}, CUDA {torch.version.cuda}, {p.name}, capability {p.major}.{p.minor}, "
