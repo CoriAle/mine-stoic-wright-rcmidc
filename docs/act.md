@@ -44,6 +44,8 @@ augmentation on, same seed; only the learning-rate schedule differs.
   (`training-record2`, 20 episodes, "Grasp green cube") for 25 k steps at batch 8 (200 k samples, less
   than one epoch of dataset3): it is not a dataset3 policy. On two held-out episodes it is worse than
   not moving (TCP error 70–90 mm vs 10–35 mm), as expected.
+- **GPU check:** `python scripts/act/gpu_bench.py` (alone on the GPU) measures matmul TFLOPS (fp32, tf32,
+  bf16) and a ResNet-18 forward + backward at ACT's input; on the Spark bf16 reached 80 TFLOPS.
 - **Environment:** LeRobot 0.7.0 in a Python environment whose PyTorch sees the Spark's GPU; check `python -c "import torch; print(torch.cuda.is_available())"`
   after installing (pip may replace a CUDA build by a CPU one). Videos are AV1: `pyav` decodes them
   with dav1d; if data loading is the bottleneck (GPU utilization low), raise `WORKERS`.
@@ -64,7 +66,21 @@ commands (joint error, TCP error by FK, gripper) at 0.03–2 s horizons, against
 baseline, plus **grasp anticipation** — from 1 s and 2 s before the demonstrated contact, the
 predicted TCP at the contact instant (the closest analogue of the TP-GMM grasp error, 10.7 mm,
 which the TP-GMM predicts open loop from the start of the motion). Outputs:
-`outputs/act/offline_<name>.{csv,md}`.
+`outputs/act/offline_<name>.{csv,md}`. A local checkpoint works too:
+`--policy outputs/train/act_dataset3_cosine/checkpoints/last/pretrained_model`.
+
+Paired comparison of two evaluations (same episodes and frames; medians, how often B beats A, Wilcoxon p),
+written to `outputs/act/compare_A_vs_B.md`:
+
+```bash
+python scripts/act/compare_act_offline.py A B
+```
+
+The report (`act_report.html`) is rendered to PDF with Playwright:
+
+```bash
+NODE_PATH=$(npm root -g) node scripts/act/report_to_pdf.js docs/act_report.html docs/act_report.pdf
+```
 
 ## On the robot
 

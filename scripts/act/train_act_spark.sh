@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Outputs: <this repository>/outputs/train/<name> (whatever the current directory).
 # Train ACT (LeRobot) on dataset3 without the 40 held-out episodes of configs/act_split.json, so that
 # scripts/act/eval_act_offline.py can score it on episodes it has never seen.
+# Outputs: <this repository>/outputs/train/<name> (whatever the current directory).
 #
 #   bash scripts/act/train_act_spark.sh A    # ACT preset: AdamW, constant lr 1e-5 (as the existing policy)
 #   bash scripts/act/train_act_spark.sh B    # same, but linear warm-up + cosine decay, peak 3e-5
